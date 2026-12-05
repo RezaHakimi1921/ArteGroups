@@ -1,0 +1,44 @@
+{
+  "updated_at": "2026-12-05T00:00:00Z",
+  "registry_version": 2,
+  "scope_note": "فاز اول دقیقاً سه محصول تأییدشدهٔ مالک: Alma، Arte Service، Restaurant ERP. Candidateها در nav نیستند.",
+  "products": [
+    {
+      "product_id": "alma",
+      "display_name": "Alma",
+      "repo": "https://github.com/RezaHakimi1921/AlmaStudio",
+      "lifecycle": "active",
+      "connection": "not_configured",
+      "data_status": "unknown",
+      "owner": null,
+      "dashboard_focus": "سلامت مسیرهای عمومی، freshness محتوا و خطای ذخیره/آپلود — بدون PII تا تصمیم privacy",
+      "notes": "AlmaStudio /admin پنل محتوای خود محصول است و با ArteGroups یکی نیست. credential آن reuse نمی‌شود.",
+      "candidate": false
+    },
+    {
+      "product_id": "arte-service",
+      "display_name": "Arte Service",
+      "repo": "https://github.com/RezaHakimi1921/arte-service",
+      "lifecycle": "active",
+      "connection": "not_configured",
+      "data_status": "unknown",
+      "owner": null,
+      "dashboard_focus": "جریان پرونده/خدمت، زمان چرخه و کیفیت؛ مالی فقط پس از قرارداد و مجوز",
+      "notes": "Source of truth عملیاتی در repo محصول می‌ماند. اتصال read-only مرکزی هنوز پیکربندی نشده است.",
+      "candidate": false
+    },
+    {
+      "product_id": "restaurant-erp",
+      "display_name": "Restaurant ERP",
+      "repo": "https://github.com/RezaHakimi1921/Restaurant-ERP",
+      "lifecycle": "discovery",
+      "connection": "not_configured",
+      "data_status": "unknown",
+      "owner": null,
+      "dashboard_focus": "صفحه و slotهای متریک موجودند؛ KPI عملیاتی تا کشف source معتبر نمایش داده نمی‌شود",
+      "notes": "در بررسی قبلی repo خالی بود. تا تأیید source/code/schema، همهٔ متریک‌های عملیاتی not_connected می‌مانند.",
+      "candidate": false
+    }
+  ],
+  "candidates": []
+}

@@ -1,41 +1,54 @@
 # ArteGroups — درگاه مرکزی مدیریت محصولات آرته
 
-ArteGroups مخزن درگاه مدیریتی مرکزی محصولات آرته است. هدف محصول، ارائهٔ یک نقطهٔ ورود امن برای دیدن سلامت و استفادهٔ محصولات، مرور متریک‌های اختصاصی هر محصول، مدیریت کاتالوگ متریک‌ها و مشاهدهٔ یک نمای سطح سبد است؛ نه جایگزین شدن با نرم‌افزارهای عملیاتی هر محصول.
+ArteGroups مخزن پنل مرکزی مدیریت سبد محصولات آرته است. هدف: یک مسیر مدیریتی امن برای دیدن «امروز»، وضعیت کسب‌وکار و سلامت سیستم؛ و داشبورد مستقل و ثبت متریک برای هر محصول.
 
-دامنهٔ موردنظر برای پنل: `admin.artepersia.com` (دامنهٔ هدف است و وضعیت DNS/استقرار در این مخزن تأیید نشده است).
+**دامنهٔ فاز اول تأییدشده:** Alma، Arte Service و Restaurant ERP. دامنهٔ هدف `admin.artepersia.com` است. مالک اعلام کرده پیکربندی سرور انجام شده؛ بررسی مستقل DNS/security هنوز باید با evidence ثبت شود و تغییر production در این کار انجام نمی‌شود.
 
-## اصول پایه
+## شروع برای Cursor
 
-- هر محصول داشبورد و تعریف متریک‌های خاص خود را دارد؛ یک عدد مشترک فقط وقتی ساخته می‌شود که معنی، واحد و مخرج در محصولات واقعاً قابل مقایسه باشد.
-- نمای سبد محصولات، وضعیت هر محصول را جداگانه نشان می‌دهد و جمع‌های معتبر را با روش شفاف ارائه می‌کند.
-- ArteGroups در فاز اولیه control plane و گزارش‌خوان است؛ منطق دامنه، نوشتن دادهٔ عملیاتی و محاسبهٔ authoritative مالی در repo محصول می‌ماند.
-- هیچ event، اتصال، شاخص instrumentشده، SDK یا زیرساختی تا زمان ممیزی محصول موجود فرض نمی‌شود.
-- جداسازی دسترسی محصول/tenant در سرور و لایهٔ داده اعمال می‌شود؛ فیلتر رابط کاربری به‌تنهایی مجوز نیست.
-- محصولی که منبع دادهٔ معتبر ندارد، «ناموجود/در انتظار اتصال» نشان داده می‌شود، نه مقدار صفر.
+1. [دستور شروع پیاده‌سازی](docs/12-cursor-implementation-brief.md)
+2. [راهنمای مرجع ادمین](docs/research/admin-panel-guide-for-reza.md) و [هم‌راستاسازی](docs/11-admin-guide-alignment.md)
+3. [registry](docs/01-product-registry.md) و پروفایل‌های [Arte Service](docs/04-arte-service.md)، [Alma](docs/05-almastudio.md)، [Restaurant ERP](docs/06-restaurant-erp.md)
 
-## محصولات اولیه
+## وضعیت کد (foundation)
 
-- **Arte Service** — مدیریت عملیات کسب‌وکار خدماتی، پرونده‌محور و گردش‌کارمحور؛ بازار اولیه موتورسازی.
-- **AlmaStudio** — لینک‌های اختصاصی مشتری آتلیه آلما برای شرایط و آمادگی عکاسی؛ مخزن فعلی محتوای عمومی و پنل ویرایش ساده دارد.
-- **Restaurant-ERP** — repo با همین نام در حساب مالک یافت شد، اما خالی است؛ دامنهٔ عملیاتی باید با کد/اسناد واقعی یا تصمیم مالک تکمیل شود.
+| جزء | مسیر | توضیح |
+|---|---|---|
+| اپ وب | `web/` | Next.js 15 + TypeScript + RTL |
+| Registry | `data/products.json` | دقیقاً سه محصول فاز اول |
+| Metric slots | `data/metric-slots.json` | دسته‌های مشترک با state صریح |
+| منو | امروز / محصولات / کسب‌وکار و هزینه / سیستم و دسترسی | |
+| Auth | cookie bootstrap + API default-deny | SSO نهایی تصمیم نشده |
+| Docker | `docker-compose.yml` | بدون publish پورت ۸۰/۴۴۳ |
 
-`arte-spport`، `SmartMonitoring` و `Pos` نیز در فهرست مخازن قابل دسترس دیده شدند و برای ورود به سبد داشبورد به تأیید دامنه و بررسی مستقل نیاز دارند. این فهرست به‌تنهایی تعهدی برای ساخت اتصال یا داشبورد ایجاد نمی‌کند.
+**عمداً نیست:** اتصال DB محصول‌ها، عدد جعلی، mutation، تغییر Caddy/DNS، merge خودکار.
 
-## راهنمای اسناد
+### اجرای محلی
 
-- [منشور محصول و اصول](docs/00-product-charter.md)
-- [ثبت محصولات و وضعیت شناخت](docs/01-product-registry.md)
-- [معماری هدف و مرز سامانه‌ها](docs/02-architecture.md)
-- [چارچوب و کاتالوگ متریک‌ها](docs/03-metrics-catalog.md)
-- [پروفایل متریک Arte Service](docs/04-arte-service.md)
-- [پروفایل متریک AlmaStudio](docs/05-almastudio.md)
-- [پروفایل متریک Restaurant-ERP](docs/06-restaurant-erp.md)
-- [قرارداد رویداد و داده](docs/07-event-contract.md)
-- [امنیت، حریم خصوصی و حکمرانی](docs/08-security-governance.md)
-- [نقشهٔ راه پیشنهادی](docs/09-roadmap.md)
-- [ADR-001: درگاه مرکزی به‌عنوان Control Plane](docs/decisions/ADR-001-central-control-plane.md)
-- [پژوهش پایهٔ پایش محصول](docs/research/2026-12-04-product-monitoring-research-base-fa.md)
+```bash
+cp deploy/.env.example deploy/.env
+# اختیاری فقط برای UI محلی:
+# AUTH_DEV_BYPASS=true
 
-## وضعیت مخزن
+npm install --prefix web
+npm run dev --prefix web
+npm run test --prefix web
+npm run build --prefix web
+```
 
-مخزن پیش از این مستندنگاری فقط README اولیه داشت. این اسناد، طرح و قراردادهای پیشنهادی‌اند و به معنی پیاده‌سازی، اتصال repoها، ساخت API یا انتشار دامنه نیستند. برای کد، پیش از انتخاب stack باید نیازمندی‌های محصول تأیید، زیرساخت موجود بررسی و تصمیم معماری ثبت شود.
+- Health: `GET /api/health` → 200
+- Me بدون نشست: `GET /api/v1/me` → 401
+
+## اسناد
+
+- [منشور](docs/00-product-charter.md)
+- [Registry](docs/01-product-registry.md)
+- [معماری](docs/02-architecture.md)
+- [کاتالوگ متریک](docs/03-metrics-catalog.md)
+- [رویداد](docs/07-event-contract.md)
+- [امنیت](docs/08-security-governance.md)
+- [نقشهٔ راه](docs/09-roadmap.md)
+- [هم‌راستاسازی راهنما](docs/11-admin-guide-alignment.md)
+- [Brief اجرایی](docs/12-cursor-implementation-brief.md)
+- [ADR-001](docs/decisions/ADR-001-central-control-plane.md)
+- [یادداشت اسکلت قبلی](docs/11-scaffold-notes.md)

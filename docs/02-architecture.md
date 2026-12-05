@@ -2,56 +2,44 @@
 
 ## اصل معماری
 
-ArteGroups یک **control plane برای مدیر سبد محصولات** و یک لایهٔ گزارش‌گیری است؛ Arte Service، AlmaStudio و Restaurant-ERP مرجع (source of truth) منطق و دادهٔ عملیاتی خود می‌مانند. پنل مرکزی مسئول محاسبهٔ گزارش‌پذیر و نمایش متریک‌های ثبت‌شده است، نه بازتولید منطق تراکنشی محصول.
+ArteGroups یک **control plane برای مدیر سبد محصولات** و یک لایهٔ گزارش‌گیری است؛ Alma، Arte Service و Restaurant ERP مرجع منطق و دادهٔ عملیاتی خود باقی می‌مانند. پنل مرکزی مسئول registry، کیفیت ingest و نمایش metricهای قابل بازتولید است، نه بازتولید منطق تراکنشی محصول.
 
-این repo در زمان شروع مستندنگاری، فقط README اولیه دارد. بنابراین این معماری تصمیم/پیشنهاد برای بررسی است و هیچ stack، سرویس، API یا deployment موجود فرض نشده است.
+محدودهٔ سه محصول در ۵ دسامبر ۲۰۲۶ توسط مالک تأیید شده است. مالک گفته پیکربندی سرور انجام شده؛ این یک گزارش وضعیت از مالک است. وضعیت واقعی hostname، DNS/TLS، routing، runtime، auth، backup، firewall و secrets در این task بررسی نشده است و پیش از اتصال production باید verify شود.
 
-## اجزای منطقی پیشنهادی
+## اجزای منطقی
 
-1. **Admin Web** در `admin.artepersia.com`: نمای portfolio، صفحات محصول، کاتالوگ متریک، وضعیت ingest و کنترل‌های دسترسی.
-2. **Authentication/Authorization**: هویت مدیر و مجوزهای محصول/tenant/دادهٔ حساس. سازوکار نهایی—SSO، provider یا ارتباط با هویت موجود—نیازمند تصمیم جداست.
-3. **Product Registry**: شناسه و metadata محصولات، repo، lifecycle، owner، source contract و وضعیت اتصال.
-4. **Metric Catalog**: تعریف نسخه‌دار شاخص، فرمول/واحد، مالک، منبع، سطح حساسیت و شرط قابل‌محاسبه بودن.
-5. **Connectors/Adapters**: adapter محدود و versioned برای دریافت داده از API یا event/export تأییدشدهٔ هر محصول؛ آداپترها هویت و مجوز محصول را حفظ می‌کنند.
-6. **Analytics Store یا Read Model**: فقط در صورت نیاز و پس از ارزیابی latency، حجم، بار OLTP و سیاست retention. نوع پایگاه‌داده در این مرحله انتخاب نشده است.
-7. **Quality/Observability**: freshness، completeness، schema rejection، latency ingest، خطای adapter و سلامت خود ArteGroups.
-8. **Audit**: ثبت ورود، تغییر کاتالوگ/اتصال/دسترسی و دسترسی یا export دادهٔ حساس.
+Admin Web در `admin.artepersia.com` شامل «امروز»، سه dashboard محصولی، کاتالوگ متریک، سیستم/اتصال و کنترل دسترسی است. پشت آن product registry، authentication/authorization، connectors، metric/read model، کیفیت داده و audit قرار می‌گیرند. نوع DB/warehouse، framework و provider/auth هنوز در این سند قطعی نشده‌اند؛ انتخاب باید با repo و سرور واقعی تطبیق یابد.
 
 ## جریان داده
 
 ```text
-محصول (مرجع عملیاتی)
-  └─ API محدود / رویداد نسخه‌دار / export کنترل‌شده
-      └─ adapter محصول‌ویژه + اعتبارسنجی قرارداد
-          └─ لایهٔ دادهٔ کمینه و tenant-aware
-              └─ مدل متریک‌های نسخه‌دار
-                  ├─ داشبورد مستقل محصول
-                  └─ نمای portfolio با قواعد تجمیع شفاف
+محصول (source of truth)
+  └─ API محدود / event نسخه‌دار / export کنترل‌شده
+      └─ adapter محصولی + validation و tenant scope
+          └─ read model کمینه و مجاز
+              └─ متریک versioned + data status / provenance
+                  ├─ Dashboard مستقل Alma
+                  ├─ Dashboard مستقل Arte Service
+                  ├─ Dashboard مستقل Restaurant ERP
+                  └─ Portfolio برای metricهای هم‌معنا
 ```
 
-Telemetry فنی (metrics/traces/logs) از رویدادهای کسب‌وکار جدا نگه داشته می‌شود، اما در صورت نیاز با product، environment، version و correlation key غیرحساس مرتبط می‌گردد. رویداد کسب‌وکار تنها در پاسخ به سؤال مشخص اندازه‌گیری می‌شود.
+Telemetry فنی از event کسب‌وکار جداست و در صورت نیاز با version, product و correlation key غیرحساس وصل می‌شود.
 
-## استراتژی اتصال
+## Strategy اتصال
 
-برای هر محصول، روش اتصال را بعد از inventory انتخاب کنید:
+ابتدا source/code/current endpoints را inspect کنید؛ سپس برای هر محصول یکی از API خواندنی، outbox/event، export کنترل‌شده یا در صورت نیاز replica/CDC/warehouse را انتخاب کنید. اتصال مستقیم به production DB، credential مشترک گسترده، query آزاد و نوشتن از پنل مرکزی پیش‌فرض نیست. Adapter باید timeout, retry/backoff, idempotency, checkpoint, error state و watermark داشته باشد.
 
-- **API خواندنی و نسخه‌دار:** انتخاب اول برای داده‌های عملیاتیِ کنترل‌شده، اگر محصول API مناسب داشته باشد.
-- **رویداد/outbox یا collector:** مناسب برای رخدادهای تغییر و تحلیل زمانی، مشروط به قرارداد، idempotency، retry و حذف PII.
-- **Read replica / CDC / warehouse:** فقط اگر queryهای dashboard روی OLTP ریسک/بار ایجاد کنند یا نیاز تحلیل تاریخی/ترکیبی ثابت شود.
-- **Export batch:** راه گذار برای دادهٔ کم‌حجم یا محصولی که هنوز API/رویداد آماده ندارد؛ مالک، cadence، schema، encryption و cleanup باید تعریف شود.
+## مرز مسئولیت
 
-اتصال مستقیم پنل مرکزی به دیتابیس تولیدی محصول، credential مشترک گسترده، query آزاد و نوشتن وضعیت محصول از پنل مرکزی راه‌حل پیش‌فرض نیستند.
+- Arte Service مالک پرونده، workflow، خدمت، قیمت، پرداخت و تسویه است؛ ArteGroups فقط projections مجاز و read-only مصرف می‌کند.
+- AlmaStudio مالک صفحات عمومی و content admin خودش است؛ پنل مرکزی نه جایگزین `/admin` است و نه credential آن را reuse می‌کند.
+- Restaurant ERP محصول فاز اول است، اما repo GitHub در بررسی قبلی خالی بود؛ منبع زنده باید در discovery مشخص شود و تا آن زمان data status آن unavailable/not_connected است.
 
-## مرز مسئولیت هر محصول
+## پیش از اتصال سرور
 
-- Arte Service مالک معنی پرونده، workflow، خدمت، customer-facing SMS، قیمت، پرداخت و تسویه است. ArteGroups فقط گزارش خواندنی مجاز مصرف می‌کند.
-- AlmaStudio مالک صفحات لینک عمومی، احراز ادمین محلی و محتوای `data/content.json` است. پنل سبد محصولات نباید بدون تصمیم جدا، پنل محتوای Alma را جایگزین کند یا همان credential را reuse کند.
-- Restaurant-ERP تا وقتی repo/دامنه خالی است، connector و schema عملیاتی ندارد؛ فعلاً در registry با وضعیت «در انتظار کشف» می‌ماند.
+Cursor باید ابتدا مستندات، repo/branch، تنظیمات deploy و route را بخواند و evidence غیرمحرمانه برای hostname/routing/health جمع کند. از چاپ یا commit secrets پرهیز کند؛ هیچ تنظیم production را تغییر ندهد. TLS/session/auth، least privilege، role scopes، backup/restore، logging و health-check را با host واقعی تطبیق دهد. اگر دسترسی/مدرک فراهم نیست، نتیجه را به‌صورت blocked/unknown گزارش کند و تنظیمات حدسی نسازد.
 
-## قابلیت اطمینان و خطا
+## قابلیت اطمینان و انتخاب نهایی
 
-هر adapter باید timeout، retry با backoff، idempotency، cursor/checkpoint و خطای قابل مشاهده داشته باشد. خطای منبع یا ingest نباید به صفر KPI تعبیر شود. داشبورد هر محصول باید `last_successful_sync_at`, `source_version`, `data_status` و watermark زمانی را نشان دهد. اتصال degraded نباید دادهٔ کهنه را به‌صورت تازه نمایش دهد.
-
-## انتخاب معماری نهایی
-
-پیش از انتخاب framework/database/cloud، حجم event روزانه، نیاز تازگی، retention، تعداد محصولات و tenantها، حساسیت داده، روش auth، محدودیت deploy، هزینه و توان نگهداری سنجیده شود. برای فاز MVP ممکن است read model ساده و adapterهای محدود کافی باشند؛ warehouse و streaming را فقط بر اساس نیاز اندازه‌گیری‌شده اضافه کنید.
+Dashboard باید آخرین sync موفق، source version، freshness/data status و خطای connector را نشان دهد؛ outage یا ingest failure نباید به صفر KPI تبدیل شود. پیش از افزودن warehouse یا streaming، حجم، تازگی لازم، OLTP load، retention، privacy, cost و توان نگهداری با اندازه‌گیری بررسی شوند.
