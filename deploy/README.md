@@ -13,7 +13,10 @@
 ```bash
 cd ~/arte-groups
 cp deploy/.env.example deploy/.env
-# edit deploy/.env locally on the server (ADMIN_BOOTSTRAP_TOKEN, etc.)
+# edit deploy/.env on the server only:
+# - ADMIN_BOOTSTRAP_TOKEN (temporary login; not SSO)
+# - SESSION_SECRET (random, >=32 chars) for HMAC-signed cookies
+# never paste secrets into chat or commit them
 ```
 
 ## Build / start (needs owner approval)
