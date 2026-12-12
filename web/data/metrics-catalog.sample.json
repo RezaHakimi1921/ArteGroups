@@ -1,0 +1,32 @@
+{
+  "catalog_version": 1,
+  "note": "نمونهٔ اسکلت — هیچ متریکی تا تأیید منبع و denominator قابل محاسبه نیست.",
+  "metrics": [
+    {
+      "metric_id": "portfolio.connection_configured_count",
+      "version": 1,
+      "status": "draft",
+      "product_id": "portfolio",
+      "display_name": "تعداد اتصال‌های پیکربندی‌شده",
+      "decision_question": "چند محصول واقعاً به لایهٔ گزارش وصل‌اند؟",
+      "formula": "count(products where connection in [testing, active, degraded])",
+      "unit": "count",
+      "sensitivity": "low",
+      "computable": false,
+      "missing_data_state": "not_computable"
+    },
+    {
+      "metric_id": "arte-service.case_delivery_rate",
+      "version": 1,
+      "status": "draft",
+      "product_id": "arte-service",
+      "display_name": "نرخ تحویل پرونده",
+      "decision_question": "چه سهمی از پرونده‌های cohort به وضعیت تحویل رسیده‌اند؟",
+      "formula": "delivered_eligible / cohort_with_full_observation",
+      "unit": "ratio",
+      "sensitivity": "medium",
+      "computable": false,
+      "missing_data_state": "not_computable"
+    }
+  ]
+}

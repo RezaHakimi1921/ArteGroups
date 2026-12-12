@@ -1,0 +1,45 @@
+{
+  "updated_at": "2026-03-11T00:00:00Z",
+  "registry_version": 3,
+  "scope_note": "اتصال زندهٔ فعلی: فقط Arte Service روی panel.artepersia.com. Alma و Restaurant ERP فعلاً در nav اصلی نیستند.",
+  "products": [
+    {
+      "product_id": "arte-service",
+      "display_name": "Arte Service",
+      "repo": "https://github.com/RezaHakimi1921/arte-service",
+      "lifecycle": "active",
+      "connection": "not_configured",
+      "data_status": "unknown",
+      "owner": null,
+      "dashboard_focus": "تعداد کاربران، کاربر جدید ماه جاری، تعداد شعبه، شارژ تومانی پیامک، خرید بسته — از GET /api/v1/monitoring/summary",
+      "notes": "قرارداد: docs/13-arte-service-monitoring-api.md و ARTE-SERVICE docs/52. تا deploy API، همهٔ کارت‌ها not_connected می‌مانند.",
+      "candidate": false
+    }
+  ],
+  "candidates": [
+    {
+      "product_id": "alma",
+      "display_name": "Alma",
+      "repo": "https://github.com/RezaHakimi1921/AlmaStudio",
+      "lifecycle": "discovery",
+      "connection": "not_configured",
+      "data_status": "unknown",
+      "owner": null,
+      "dashboard_focus": "فعلاً خارج از اتصال زنده",
+      "notes": "اولویت فعلی نیست.",
+      "candidate": true
+    },
+    {
+      "product_id": "restaurant-erp",
+      "display_name": "Restaurant ERP",
+      "repo": "https://github.com/RezaHakimi1921/Restaurant-ERP",
+      "lifecycle": "discovery",
+      "connection": "not_configured",
+      "data_status": "unknown",
+      "owner": null,
+      "dashboard_focus": "فعلاً خارج از اتصال زنده",
+      "notes": "اولویت فعلی نیست.",
+      "candidate": true
+    }
+  ]
+}

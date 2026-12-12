@@ -1,0 +1,69 @@
+{
+  "product_id": "arte-service",
+  "updated_at": "2026-03-11T00:00:00Z",
+  "north_star": "سامانهٔ عملیات پرونده‌محور برای کسب‌وکارهای خدماتی — قابل فروش به‌عنوان محصول مستقل.",
+  "audience": "تعمیرگاه‌ها / کسب‌وکارهای خدماتی چندشعبه (بازار آغازین: موتورسازی).",
+  "current_focus": "اتصال پایش مالی/مصرف به پنل ArteGroups با ماه شمسی؛ شفاف‌کردن رشد کاربر، شعبه، پیامک و فروش بسته.",
+  "direction": [
+    {
+      "id": "dir-sellable",
+      "title": "محصول قابل فروش مستقل",
+      "detail": "Arte Service به‌عنوان اولین محصول قابل فروش سبد آرته در پنل مرکزی مدیریت می‌شود."
+    },
+    {
+      "id": "dir-finance-visibility",
+      "title": "شفافیت مالی و مصرف",
+      "detail": "مالک باید بدون ورود به DB ببیند: کاربران، شعب، شارژ پیامک، خرید بسته."
+    },
+    {
+      "id": "dir-control-plane",
+      "title": "کنترل از ArteGroups نه از پنل داخلی محصول",
+      "detail": "پنل محلی محصول برای عملیات روزمره می‌ماند؛ تصمیم سبد و پایش در panel.artepersia.com است."
+    }
+  ],
+  "in_progress": [
+    {
+      "id": "wip-monitoring-api",
+      "title": "API پایش Arte Service",
+      "status": "planned",
+      "owner": "تیم Arte Service",
+      "detail": "پیاده‌سازی GET /api/v1/monitoring/summary طبق docs/52 در ARTE-SERVICE و قرارداد docs/13 در ArteGroups.",
+      "blocks_panel": true
+    },
+    {
+      "id": "wip-panel-shell",
+      "title": "اسکلت مدیریتی پنل برای Arte Service",
+      "status": "in_progress",
+      "owner": "ArteGroups",
+      "detail": "نمایش سه‌ستونه: مالی، جهت‌گیری، پیشرفت — بدون عدد جعلی تا API وصل شود.",
+      "blocks_panel": false
+    }
+  ],
+  "upcoming": [
+    {
+      "id": "next-wire-connector",
+      "title": "وصل connector پنل به API زنده",
+      "detail": "پس از deploy API: URL + توکن monitoring در env پنل؛ کارت‌های مالی از not_connected به مقدار واقعی."
+    },
+    {
+      "id": "next-finance-depth",
+      "title": "عمق مالی (پس از منبع)",
+      "detail": "درآمد ماه، نرخ تبدیل خرید بسته، هشدار اتمام شارژ پیامک — فقط اگر مالک بخواهد و منبع معتبر باشد."
+    },
+    {
+      "id": "next-product-ops-kpis",
+      "title": "KPI عملیاتی پرونده/خدمت",
+      "detail": "بعد از ثبات مالی: backlog، تحویل، زمان چرخه — از دامنهٔ Arte Service، بدون PII."
+    },
+    {
+      "id": "next-more-products",
+      "title": "افزودن محصول بعدی به پنل",
+      "detail": "فقط با تأیید مالک؛ Alma فعلاً خارج از اتصال زنده است."
+    }
+  ],
+  "open_questions": [
+    "آیا بک‌لاگ محصول باید از Jira/Linear/GitLab Issues خوانده شود یا فعلاً همین فایل JSON کافی است؟",
+    "ورود production پنل با bootstrap token می‌ماند یا SSO/حساب مشخص می‌خواهید؟",
+    "panel.artepersia.com الان به کدام سرور/پورت می‌رسد و آیا deploy ArteGroups آنجا مجاز است؟"
+  ]
+}

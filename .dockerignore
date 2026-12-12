@@ -1,0 +1,10 @@
+.git
+.cursor
+graphify-out
+**/node_modules
+**/.next
+**/.env
+deploy/.env
+npm-debug.log*
+README.md
+**/GRAPH_REPORT.md

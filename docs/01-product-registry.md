@@ -1,33 +1,23 @@
 # ثبت محصولات و وضعیت شناخت
 
-این فهرست، مرجع اولیهٔ سبدی است که ArteGroups باید بتواند مدیریت کند. «شناخته‌شده» فقط به معنی بررسی README/ساختار repo یا تصمیم موجود است؛ به معنی تأیید قابلیت telemetry، اتصال فنی یا مجوز دسترسی نیست.
+این فهرست محدودهٔ فاز اول را بر اساس تأیید مالک در ۵ دسامبر ۲۰۲۶ ثبت می‌کند: Alma، Arte Service و Restaurant ERP. «محصول فعال در scope» به معنی اتصال فنی کامل یا وجود event/analytics نیست.
 
-| شناسهٔ پیشنهادی | محصول | repo | وضعیت شناخت در ۴ دسامبر ۲۰۲۶ | جایگاه اولیه در داشبورد |
+| شناسهٔ پیشنهادی | محصول | repo/source | وضعیت شناخت و اتصال | جایگاه اولیه در داشبورد |
 |---|---|---|---|---|
-| `arte-service` | Arte Service | [arte-service](https://github.com/RezaHakimi1921/arte-service) | README می‌گوید محصول مدیریت عملیات کسب‌وکار خدماتی، پرونده‌محور و workflow-centric است؛ بازار آغازین موتورسازی. مستندات دامنه و معماری موجودند. | جریان پرونده/خدمت، ارزش تحویل‌شده، زمان چرخه و کیفیت؛ مالی محدود به مجوز.
-| `alma-studio` | AlmaStudio | [AlmaStudio](https://github.com/RezaHakimi1921/AlmaStudio) | README فعلی «لینک‌های اختصاصی مشتریان آتلیه» را معرفی می‌کند؛ چهار مسیر عمومی برای شرایط/آمادگی آتلیه و فضای باز؛ پنل `/admin` محتوای ساده و بارگذاری تصویر را مدیریت می‌کند؛ محتوا در `data/content.json` است. | دسترس‌پذیری صفحه‌ها، تازگی/موفقیت انتشار محتوا و تعامل با مسیرهای عمومی؛ بدون ثبت بازدیدکننده/PII تا تصمیم و پیاده‌سازی.
-| `restaurant-erp` | Restaurant-ERP | [Restaurant-ERP](https://github.com/RezaHakimi1921/Restaurant-ERP) | در زمان بررسی repo خالی و بدون commit/README بود. نام repo دامنهٔ ERP رستوران را نشان می‌دهد، اما امکانات واقعی نامعلوم‌اند. | فقط کارت «در انتظار کشف محصول/اتصال»؛ KPIهای عملیاتی مشروط در [پروفایل](06-restaurant-erp.md).
+| `alma` | Alma / AlmaStudio | [AlmaStudio](https://github.com/RezaHakimi1921/AlmaStudio) | محصول در scope تأیید شده. README معرفی‌اش می‌کند به‌عنوان لینک‌های اختصاصی مشتریان آتلیه؛ چهار مسیر محتوایی عمومی و پنل `/admin` محتوای `data/content.json` را اداره می‌کند. analytics source هنوز در بررسی repo احراز نشده است. | سلامت مسیرها، freshness و خطاهای ذخیره/آپلود در صورت اتصال منبع؛ بازدیدکننده/PII فقط پس از تصمیم privacy.
+| `arte-service` | Arte Service | [arte-service](https://github.com/RezaHakimi1921/arte-service) | محصول در scope تأیید شده. سامانهٔ عملیات کسب‌وکار خدماتی، پرونده‌محور/workflow-centric با بازار آغازین موتورسازی؛ اسناد domain/architecture وجود دارند. اتصال dashboard مرکزی هنوز نیازمند بررسی contract و مجوز است. | جریان پرونده/خدمت، وضعیت، زمان چرخه و کیفیت؛ مالی فقط از منبع و مجوز مصوب.
+| `restaurant-erp` | Restaurant ERP | [Restaurant-ERP](https://github.com/RezaHakimi1921/Restaurant-ERP) یا source مورد تأیید مالک | محصول در scope تأیید شده. در بررسی ۴ دسامبر ۲۰۲۶ این GitHub repo خالی بود؛ مالک اکنون آن را جزو سه محصول می‌داند. source فعال، code/schema، repo جایگزین و domain هنوز باید هنگام اجرا بررسی شوند. | صفحه و metric slots وجود دارند؛ KPI operational تا زمان کشف source `not_connected`/`not_computable` می‌ماند.
 
-## مرز پلتفرم مرکزی
+## وضعیت پنل و سرور
 
-`ArteGroups` با توضیح «مدیریت یکپارچه محصولات آرته» repo و میزبان مستندات پنل مرکزی است، نه خودبه‌خود یکی از محصولات عملیاتی که باید متریک کسب‌وکارش جمع شود. دامنهٔ موردنظر `admin.artepersia.com` است؛ وجود DNS، سایت یا استقرار فعلی در این بررسی تأیید نشده است.
+`ArteGroups` repo پنل مرکزی و `admin.artepersia.com` دامنهٔ هدف است. مالک اعلام کرده پیکربندی سرور انجام شده؛ این status از گفتهٔ مالک ثبت شده و به معنی تأیید مستقل dns, TLS, routing, process health, auth یا firewall نیست. Cursor در آغاز باید همین موارد را بدون تغییر production بررسی و evidence ثبت کند.
 
-## محصولات/مخازن شناسایی‌شده برای اعتبارسنجی دامنه
+AlmaStudio `/admin` پنل محتوای همان محصول است و با panel مرکزی یکی نیست. ArteGroups نباید آن را جایگزین کند یا credential آن را reuse کند.
 
-| Repo | شاهد قابل مشاهده | گام پیش از ورود به registry فعال |
-|---|---|---|
-| [arte-spport](https://github.com/RezaHakimi1921/arte-spport) | توضیح repo: باشگاه ورزشی زنان و محصول خواهر Arte Service. | مالک تأیید کند در سبد این پنل باشد؛ سپس README، رویدادها، مرزهای داده و متریک‌های مجاز بررسی شود.
-| [SmartMonitoring](https://github.com/RezaHakimi1921/SmartMonitoring) | توضیح repo: «مانیتورینگ تیم اسمارت». | روشن شود محصول قابل عرضه است یا ابزار داخلی؛ مخزن بررسی شود.
-| [Pos](https://github.com/RezaHakimi1921/Pos) | توضیح repo: مرتبط با POS. | روشن شود repo مستقلِ محصول است یا زیرسیستم/پروژهٔ متعلق به محصول دیگری؛ از دوباره‌شماری با Restaurant-ERP جلوگیری شود.
+## محصولات خارج از scope فاز اول
 
-چند repo دیگر حساب مالک نیز در دسترس است، اما صرف حضور در GitHub برای ثبت به‌عنوان محصول کافی نیست. هر افزودن باید به‌صورت رکورد versioned با `product_id` پایدار، owner، repo، lifecycle status، دامنهٔ داده و محدودیت‌های دسترسی انجام شود.
+مخزن‌های `arte-spport`, `SmartMonitoring`, `Pos` و دیگر repoهای حساب در این فاز dashboard مستقل نمی‌گیرند. «Pos» ممکن است با Restaurant ERP هم‌پوشانی داشته باشد؛ بعداً فقط پس از تأیید مالک و تعیین boundary وارد registry می‌شود.
 
-## چرخهٔ حیات و وضعیت اتصال
+## چرخهٔ حیات و اتصال
 
-چرخهٔ محصول را از وضعیت اتصال جدا نگه دارید:
-
-- چرخهٔ محصول: `discovery` → `active` → `maintenance` → `retired`.
-- اتصال داده: `not_configured` → `testing` → `active` → `degraded` → `disabled`.
-- وضعیت داده: `unknown`، `fresh`، `stale`، `partial`، `invalid`.
-
-یک محصول می‌تواند active اما بدون اتصال داده باشد. «بدون اتصال» نباید به معنی صفر کاربر یا وضعیت سالم تفسیر شود.
+وضعیت محصول را از اتصال و کیفیت داده جدا نگه دارید: lifecycle `discovery → active → maintenance → retired`; connection `not_configured → testing → active → degraded → disabled`; data status `unknown`, `fresh`, `stale`, `partial`, `invalid`. یک محصول می‌تواند در فاز اول فعال باشد ولی اتصالش هنوز not_configured. عدم اتصال هیچ‌گاه صفر فعالیت/درآمد یا سلامت تلقی نمی‌شود.

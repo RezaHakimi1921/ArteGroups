@@ -1,0 +1,18 @@
+# Add this site block to the edge Caddy that already terminates TLS
+# for *.artepersia.com (PersonalWallet / server edge — owns :80/:443).
+# Then reload Caddy. Do not publish host ports from arte-groups compose.
+
+panel.artepersia.com {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+	reverse_proxy arte-groups-web:3000 {
+		header_up X-Forwarded-Proto https
+		header_up X-Forwarded-Host {host}
+	}
+}
