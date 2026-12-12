@@ -21,12 +21,14 @@ export default async function ProductPage({ params }: Params) {
     hasScope(user, `product.view:${productId}`) || hasScope(user, "product.view:*");
   let slots = getSlotsForProduct(productId);
   let liveProduct = product;
+  let syncedAt: string | null = null;
   const plan = getProductPlan(productId);
 
   if (productId === "arte-service") {
     const live = await loadArteServiceLiveSlots(slots);
     slots = live.slots;
     liveProduct = { ...product, ...live.productPatch };
+    syncedAt = live.generatedAt;
   }
 
   return (
@@ -34,7 +36,12 @@ export default async function ProductPage({ params }: Params) {
       allowed={allowed}
       message="مشاهدهٔ داشبورد این محصول نیازمند مجوز سمت سرور است."
     >
-      <ProductDashboardShell product={liveProduct} slots={slots} plan={plan} />
+      <ProductDashboardShell
+        product={liveProduct}
+        slots={slots}
+        plan={plan}
+        syncedAt={syncedAt}
+      />
     </RequireAuth>
   );
 }

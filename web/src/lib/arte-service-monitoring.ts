@@ -1,3 +1,4 @@
+import { formatJalaliDateTime } from "./jalali";
 import type { ConnectionStatus, DataStatus, MetricSlot, ProductRecord } from "./types";
 
 type MonitoringMetric = {
@@ -121,7 +122,6 @@ export async function loadArteServiceLiveSlots(
           state: "no_data" as const,
           value: null,
           last_data_at: m.updated_at ?? body.generated_at ?? null,
-          source: `GET monitoring/summary → ${apiId}`,
         };
       }
       return {
@@ -129,7 +129,6 @@ export async function loadArteServiceLiveSlots(
         state: "available" as const,
         value: formatValue(m),
         last_data_at: m.updated_at ?? body.generated_at ?? null,
-        source: `GET monitoring/summary → ${apiId}`,
       };
     });
 
@@ -143,7 +142,7 @@ export async function loadArteServiceLiveSlots(
       productPatch: {
         connection,
         data_status,
-        notes: `آخرین sync از Arte Service: ${body.generated_at} · تقویم ${body.calendar ?? "jalali"} · سلامت ${body.health?.status ?? "?"}`,
+        notes: `آخرین به‌روزرسانی: ${formatJalaliDateTime(body.generated_at)} · سلامت ${body.health?.status ?? "?"}`,
       },
       generatedAt: body.generated_at,
       error: null,

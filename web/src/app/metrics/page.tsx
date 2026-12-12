@@ -1,6 +1,7 @@
 import { RequireAuth } from "@/components/RequireAuth";
 import { MetricCard } from "@/components/MetricCard";
 import { getSessionUser, hasScope } from "@/lib/auth";
+import { formatJalaliDate } from "@/lib/jalali";
 import { getAllSlots, getSlotsMeta } from "@/lib/metric-slots";
 import { listPhase1Products } from "@/lib/registry";
 
@@ -26,7 +27,7 @@ export default async function MetricsPage() {
         <h2>نسخهٔ کاتالوگ</h2>
         <p className="lede">
           catalog_version: {meta.catalog_version} · به‌روزرسانی:{" "}
-          {new Date(meta.updated_at).toLocaleDateString("fa-IR")}
+          {formatJalaliDate(meta.updated_at)}
         </p>
       </section>
 
