@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { RequireAuth } from "@/components/RequireAuth";
 import { getSessionUser, hasScope } from "@/lib/auth";
+import { formatJalaliDateTime } from "@/lib/jalali";
 import { buildTodayAlerts, todayEmptyMessage } from "@/lib/today";
 
 export const dynamic = "force-dynamic";
@@ -44,7 +45,7 @@ export default async function TodayPage() {
                 <h3 style={{ margin: "0 0 0.35rem", fontSize: "1rem" }}>{alert.title}</h3>
                 <p style={{ margin: 0 }}>{alert.detail}</p>
                 <p className="muted" style={{ margin: "0.5rem 0 0", fontSize: "0.82rem" }}>
-                  منبع: {alert.source} · مشاهده: {new Date(alert.observed_at).toLocaleString("fa-IR")}
+                  مشاهده: {formatJalaliDateTime(alert.observed_at)}
                   {alert.product_id ? (
                     <>
                       {" "}

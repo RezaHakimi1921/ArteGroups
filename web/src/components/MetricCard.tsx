@@ -1,3 +1,4 @@
+import { formatJalaliDateTime } from "@/lib/jalali";
 import {
   displayMetricValue,
   metricStateLabel,
@@ -20,38 +21,10 @@ export function MetricCard({ slot }: { slot: MetricSlot }) {
       </header>
       <p className="metric-card__value">{displayMetricValue(slot)}</p>
       <p className="metric-card__question">{slot.decision_question}</p>
-      <dl className="metric-meta">
-        <div>
-          <dt>منبع</dt>
-          <dd>{slot.source}</dd>
-        </div>
-        <div>
-          <dt>فرمول</dt>
-          <dd>{slot.formula ?? "—"}</dd>
-        </div>
-        <div>
-          <dt>صورت / مخرج</dt>
-          <dd>
-            {slot.numerator ?? "—"} / {slot.denominator ?? "—"}
-          </dd>
-        </div>
-        <div>
-          <dt>واحد / دانه</dt>
-          <dd>
-            {slot.unit} · {slot.grain}
-          </dd>
-        </div>
-        <div>
-          <dt>بازه / منطقه زمانی</dt>
-          <dd>
-            {slot.time_window ?? "نامشخص"} · {slot.timezone}
-          </dd>
-        </div>
-        <div>
-          <dt>آخرین داده</dt>
-          <dd>{slot.last_data_at ?? "ناموجود"}</dd>
-        </div>
-      </dl>
+      <p className="metric-card__meta muted">
+        {slot.time_window ? `${slot.time_window} · ` : null}
+        به‌روز: {formatJalaliDateTime(slot.last_data_at)}
+      </p>
     </article>
   );
 }

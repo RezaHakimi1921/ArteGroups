@@ -19,13 +19,20 @@ ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
+ENV OWNER_AUTH_FILE=/var/lib/arte-groups/owner-auth.json
 
-RUN groupadd -r arte && useradd -r -g arte arte
+RUN groupadd -r arte && useradd -r -g arte arte \
+  && mkdir -p /var/lib/arte-groups \
+  && chown -R arte:arte /var/lib/arte-groups
 
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
+COPY web/docker-entrypoint.sh /app/docker-entrypoint.sh
+RUN chmod +x /app/docker-entrypoint.sh \
+  && chown -R arte:arte /app
 
-USER arte
+# Start as root so entrypoint can chown the auth volume, then drop to arte.
+USER root
 EXPOSE 3000
-CMD ["node", "server.js"]
+ENTRYPOINT ["/app/docker-entrypoint.sh"]

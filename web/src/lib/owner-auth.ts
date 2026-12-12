@@ -81,10 +81,15 @@ export function setOwnerPassword(password: string): void {
     updated_at: new Date().toISOString(),
   };
   const path = resolveOwnerAuthPath();
-  mkdirSync(dirname(path), { recursive: true });
-  const tmp = `${path}.${createHash("sha256").update(randomBytes(8)).digest("hex").slice(0, 8)}.tmp`;
-  writeFileSync(tmp, `${JSON.stringify(payload, null, 2)}\n`, { mode: 0o600 });
-  renameSync(tmp, path);
+  try {
+    mkdirSync(dirname(path), { recursive: true });
+    const tmp = `${path}.${createHash("sha256").update(randomBytes(8)).digest("hex").slice(0, 8)}.tmp`;
+    writeFileSync(tmp, `${JSON.stringify(payload, null, 2)}\n`, { mode: 0o600 });
+    renameSync(tmp, path);
+  } catch (err) {
+    const code = err && typeof err === "object" && "code" in err ? String((err as { code?: string }).code) : "";
+    throw new Error(code === "EACCES" || code === "EROFS" ? "write_failed" : "write_failed");
+  }
 }
 
 /** Login secret: owner password if set, otherwise bootstrap token. */
