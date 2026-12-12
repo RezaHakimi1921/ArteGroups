@@ -1,9 +1,18 @@
 # Deploy notes — ArteGroups
 
-## مالک deploy می‌کند
+## مسیر پیشنهادی: GitHub Actions
 
-Agent فقط PR می‌سازد. بعد از merge، مالک روی سرور از Git pull/`docker compose` می‌زند.
-جزئیات قانون: `.cursor/rules/pr-git-deploy.mdc` و `AGENTS.md`.
+بعد از merge به `main`:
+
+1. در GitHub: **Actions → deploy → Run workflow** (فقط از `main`).
+2. Environment به نام `production` باید در Settings ریپو وجود داشته باشد (مثل Arte Service) تا قبل از اجرا تأیید مالک لازم باشد.
+3. Runner خودمیزبان با لیبل‌های `self-hosted` و `arte-prod` باید به همین ریپو هم وصل باشد (همان runner سرور که Arte Service استفاده می‌کند).
+4. Pipeline اول CI را روی runner گیت‌هاب اجرا می‌کند؛ اگر سبز بود، آرشیو را روی سرور در `~/arte-groups` باز می‌کند و `docker compose build/up` می‌زند.
+5. Health: `https://panel.artepersia.com/api/health` → `200` و `/api/v1/me` → `401`.
+
+Agent این workflow را اجرا نکند مگر مالک صریحاً بگوید. جزئیات: `.cursor/rules/pr-git-deploy.mdc` و `AGENTS.md`.
+
+جایگزین دستی: `deploy/ship.sh` یا دستورهای زیر روی سرور.
 
 ## Boundaries
 
@@ -18,7 +27,7 @@ Agent فقط PR می‌سازد. بعد از merge، مالک روی سرور ا
 
 ```bash
 cd ~/arte-groups
-git pull
+# معمولاً Actions همین درخت را به‌روز می‌کند؛ برای اولین بار:
 cp deploy/.env.example deploy/.env
 # edit deploy/.env on the server only:
 # - ADMIN_BOOTSTRAP_TOKEN (temporary until owner password is set in /account)
@@ -30,7 +39,7 @@ cp deploy/.env.example deploy/.env
 Volume `arte-groups-auth` holds the owner password hash at `OWNER_AUTH_FILE`
 (`/var/lib/arte-groups/owner-auth.json`). Container stays `read_only`; only that volume is writable.
 
-## Build / start (owner)
+## Build / start (manual owner)
 
 ```bash
 cd ~/arte-groups
