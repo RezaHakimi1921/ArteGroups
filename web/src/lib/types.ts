@@ -81,3 +81,27 @@ export type TodayAlert = {
   observed_at: string;
   actionable: boolean;
 };
+
+export type ProductPlanItem = {
+  id: string;
+  title: string;
+  detail: string;
+};
+
+export type ProductPlanWorkItem = ProductPlanItem & {
+  status: "planned" | "in_progress" | "blocked" | "done";
+  owner: string;
+  blocks_panel?: boolean;
+};
+
+export type ProductPlan = {
+  product_id: string;
+  updated_at: string;
+  north_star: string;
+  audience: string;
+  current_focus: string;
+  direction: ProductPlanItem[];
+  in_progress: ProductPlanWorkItem[];
+  upcoming: ProductPlanItem[];
+  open_questions: string[];
+};

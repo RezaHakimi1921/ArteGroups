@@ -3,7 +3,8 @@ import type { ProductRecord, ProductRegistry } from "./types";
 
 const registry = registryJson as ProductRegistry;
 
-export const PHASE1_PRODUCT_IDS = ["alma", "arte-service", "restaurant-erp"] as const;
+/** محصولات قابل نمایش در پنل زنده — فعلاً فقط Arte Service */
+export const PHASE1_PRODUCT_IDS = ["arte-service"] as const;
 
 export function getRegistry(): ProductRegistry {
   return registry;

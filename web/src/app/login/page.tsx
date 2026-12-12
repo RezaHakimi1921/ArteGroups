@@ -6,6 +6,7 @@ import {
   SESSION_COOKIE,
   sessionCookieOptions,
 } from "@/lib/auth";
+import { hasOwnerPassword, loginConfigured, verifyLoginSecret } from "@/lib/owner-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -15,21 +16,21 @@ export default async function LoginPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const params = await searchParams;
-  const bootstrapConfigured = Boolean(process.env.ADMIN_BOOTSTRAP_TOKEN);
+  const configured = loginConfigured();
   const sessionSecretConfigured = Boolean(readSessionSecret());
+  const passwordMode = hasOwnerPassword();
 
   async function loginAction(formData: FormData) {
     "use server";
-    const expected = process.env.ADMIN_BOOTSTRAP_TOKEN;
-    const provided = String(formData.get("token") ?? "");
+    const provided = String(formData.get("secret") ?? "");
 
-    if (!expected) {
+    if (!loginConfigured()) {
       redirect("/login?error=not_configured");
     }
     if (!readSessionSecret()) {
       redirect("/login?error=secret_missing");
     }
-    if (provided !== expected) {
+    if (!verifyLoginSecret(provided)) {
       redirect("/login?error=invalid");
     }
 
@@ -37,8 +38,8 @@ export default async function LoginPage({
     jar.set(
       SESSION_COOKIE,
       issueSessionCookieValue({
-        id: "bootstrap-owner",
-        display_name: "مالک (bootstrap موقت)",
+        id: "portfolio-owner",
+        display_name: "مالک پرتفوی",
         roles: ["portfolio.owner"],
         scopes: ["portfolio.view", "product.view:*", "metric.view_sensitive:*"],
       }),
@@ -51,47 +52,41 @@ export default async function LoginPage({
     <section className="login-box panel">
       <h1 style={{ margin: 0, fontSize: "1.35rem" }}>ورود مدیریتی</h1>
       <p className="lede" style={{ margin: 0 }}>
-        این ورود فقط bootstrap موقت است و SSO نهایی نیست. Session با امضای سروری صادر می‌شود؛ کلاینت
-        نمی‌تواند scopes را جعل کند.
+        {passwordMode
+          ? "با رمز حساب کاربری وارد شوید. Session با امضای سروری صادر می‌شود."
+          : "هنوز رمز حساب تنظیم نشده؛ از توکن bootstrap موقت استفاده کنید، سپس از «حساب کاربری» رمز دائمی بگذارید."}
       </p>
 
-      {!bootstrapConfigured || !sessionSecretConfigured ? (
+      {!configured || !sessionSecretConfigured ? (
         <div className="callout">
-          برای ورود موقت هر دو مورد لازم است: <code>ADMIN_BOOTSTRAP_TOKEN</code> و{" "}
-          <code>SESSION_SECRET</code> (حداقل ۳۲ کاراکتر تصادفی). مقدارها را فقط در{" "}
-          <code>deploy/.env</code> بگذارید و در چت/کد commit نکنید. برای UI محلی بدون session می‌توانید{" "}
+          برای ورود لازم است: {passwordMode ? "رمز حساب" : <code>ADMIN_BOOTSTRAP_TOKEN</code>} و{" "}
+          <code>SESSION_SECRET</code> (حداقل ۳۲ کاراکتر). مقدارها را فقط در{" "}
+          <code>deploy/.env</code> بگذارید. برای UI محلی بدون session می‌توانید{" "}
           <code>AUTH_DEV_BYPASS=true</code> بگذارید (در production نادیده گرفته می‌شود).
         </div>
       ) : (
         <form action={loginAction} className="stack">
           <label className="stack">
-            <span className="muted">توکن bootstrap موقت</span>
+            <span className="muted">{passwordMode ? "رمز ورود" : "توکن bootstrap موقت"}</span>
             <input
               type="password"
-              name="token"
+              name="secret"
               required
               autoComplete="current-password"
-              style={{
-                padding: "0.7rem 0.85rem",
-                borderRadius: 10,
-                border: "1px solid var(--line)",
-                background: "rgba(0,0,0,0.25)",
-                color: "var(--ink)",
-                font: "inherit",
-              }}
+              className="field-input"
             />
           </label>
           <button className="btn btn-primary" type="submit">
-            ورود موقت
+            ورود
           </button>
         </form>
       )}
 
       {params.error === "invalid" && (
-        <p className="pill pill--unknown">توکن نامعتبر است.</p>
+        <p className="pill pill--unknown">{passwordMode ? "رمز نامعتبر است." : "توکن نامعتبر است."}</p>
       )}
       {params.error === "not_configured" && (
-        <p className="pill pill--unknown">ورود bootstrap پیکربندی نشده است.</p>
+        <p className="pill pill--unknown">ورود پیکربندی نشده است.</p>
       )}
       {params.error === "secret_missing" && (
         <p className="pill pill--unknown">

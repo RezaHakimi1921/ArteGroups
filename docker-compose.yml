@@ -1,6 +1,6 @@
-# ArteGroups scaffold.
-# Do NOT publish host 80/443 — PersonalWallet owns them; Caddy will forward later.
-# Bring-up requires explicit owner approval: docker compose up -d
+# ArteGroups panel for panel.artepersia.com
+# Host 80/443 belong to PersonalWallet edge Caddy.
+# Bring-up: docker compose up -d (owner approved 2026-03-11)
 
 name: arte-groups
 
@@ -9,6 +9,7 @@ services:
     build:
       context: .
       dockerfile: web/Dockerfile
+    image: arte-groups-web:latest
     container_name: arte-groups-web
     restart: unless-stopped
     env_file:
@@ -17,9 +18,13 @@ services:
     environment:
       NODE_ENV: production
       APP_VERSION: "0.1.0"
-    # No ports: — attach via external reverse-proxy / docker network after approval.
+      OWNER_AUTH_FILE: /var/lib/arte-groups/owner-auth.json
+    volumes:
+      - arte_groups_auth:/var/lib/arte-groups
     networks:
-      - arte-groups-internal
+      internal: {}
+      edge:
+        aliases: [arte-groups-web]
     healthcheck:
       test:
         [
@@ -32,8 +37,19 @@ services:
       timeout: 5s
       retries: 3
       start_period: 40s
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  arte_groups_auth:
+    name: arte-groups-auth
 
 networks:
-  arte-groups-internal:
+  internal:
     name: arte-groups-internal
     driver: bridge
+  edge:
+    external: true
+    name: ${EDGE_NETWORK:-personalwallet_default}

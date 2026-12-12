@@ -96,5 +96,13 @@ export function displayMetricValue(slot: MetricSlot): string {
   if (slot.value === null || slot.value === undefined) {
     return "بدون داده";
   }
+  if (typeof slot.value === "number") {
+    return slot.unit === "money"
+      ? `${slot.value.toLocaleString("fa-IR")} تومان`
+      : slot.value.toLocaleString("fa-IR");
+  }
+  if (slot.unit === "money") {
+    return `${slot.value} تومان`;
+  }
   return String(slot.value);
 }

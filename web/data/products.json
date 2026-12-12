@@ -1,20 +1,8 @@
 {
-  "updated_at": "2026-12-05T00:00:00Z",
-  "registry_version": 2,
-  "scope_note": "فاز اول دقیقاً سه محصول تأییدشدهٔ مالک: Alma، Arte Service، Restaurant ERP. Candidateها در nav نیستند.",
+  "updated_at": "2026-03-11T00:00:00Z",
+  "registry_version": 3,
+  "scope_note": "اتصال زندهٔ فعلی: فقط Arte Service روی panel.artepersia.com. Alma و Restaurant ERP فعلاً در nav اصلی نیستند.",
   "products": [
-    {
-      "product_id": "alma",
-      "display_name": "Alma",
-      "repo": "https://github.com/RezaHakimi1921/AlmaStudio",
-      "lifecycle": "active",
-      "connection": "not_configured",
-      "data_status": "unknown",
-      "owner": null,
-      "dashboard_focus": "سلامت مسیرهای عمومی، freshness محتوا و خطای ذخیره/آپلود — بدون PII تا تصمیم privacy",
-      "notes": "AlmaStudio /admin پنل محتوای خود محصول است و با ArteGroups یکی نیست. credential آن reuse نمی‌شود.",
-      "candidate": false
-    },
     {
       "product_id": "arte-service",
       "display_name": "Arte Service",
@@ -23,9 +11,23 @@
       "connection": "not_configured",
       "data_status": "unknown",
       "owner": null,
-      "dashboard_focus": "جریان پرونده/خدمت، زمان چرخه و کیفیت؛ مالی فقط پس از قرارداد و مجوز",
-      "notes": "Source of truth عملیاتی در repo محصول می‌ماند. اتصال read-only مرکزی هنوز پیکربندی نشده است.",
+      "dashboard_focus": "تعداد کاربران، کاربر جدید ماه جاری، تعداد شعبه، شارژ تومانی پیامک، خرید بسته — از GET /api/v1/monitoring/summary",
+      "notes": "قرارداد: docs/13-arte-service-monitoring-api.md و ARTE-SERVICE docs/52. تا deploy API، همهٔ کارت‌ها not_connected می‌مانند.",
       "candidate": false
+    }
+  ],
+  "candidates": [
+    {
+      "product_id": "alma",
+      "display_name": "Alma",
+      "repo": "https://github.com/RezaHakimi1921/AlmaStudio",
+      "lifecycle": "discovery",
+      "connection": "not_configured",
+      "data_status": "unknown",
+      "owner": null,
+      "dashboard_focus": "فعلاً خارج از اتصال زنده",
+      "notes": "اولویت فعلی نیست.",
+      "candidate": true
     },
     {
       "product_id": "restaurant-erp",
@@ -35,10 +37,9 @@
       "connection": "not_configured",
       "data_status": "unknown",
       "owner": null,
-      "dashboard_focus": "صفحه و slotهای متریک موجودند؛ KPI عملیاتی تا کشف source معتبر نمایش داده نمی‌شود",
-      "notes": "در بررسی قبلی repo خالی بود. تا تأیید source/code/schema، همهٔ متریک‌های عملیاتی not_connected می‌مانند.",
-      "candidate": false
+      "dashboard_focus": "فعلاً خارج از اتصال زنده",
+      "notes": "اولویت فعلی نیست.",
+      "candidate": true
     }
-  ],
-  "candidates": []
+  ]
 }

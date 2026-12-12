@@ -60,8 +60,9 @@ export default async function SystemPage() {
       <section className="panel">
         <h2>دسترسی و ممیزی</h2>
         <p className="lede">
-          مدل نقش نهایی و SSO هنوز تصمیم‌گیری نشده‌اند. در این مرحله session bootstrap موقت و
-          enforce سمت API وجود دارد؛ audit trail کامل production هنوز پیاده نشده است.
+          مدل نقش نهایی و SSO هنوز تصمیم‌گیری نشده‌اند. فعلاً session امضاشده + رمز مالک (یا
+          bootstrap تا وقتی رمز تنظیم نشده) دارید؛ تغییر رمز از{" "}
+          <a href="/account">حساب کاربری</a>. audit trail کامل production هنوز پیاده نشده است.
         </p>
         <div className="callout">
           Blocker برای دادهٔ واقعی: تأیید authentication provider / MFA و نقش‌های product-scoped.

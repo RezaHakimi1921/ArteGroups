@@ -17,12 +17,38 @@ export const metadata: Metadata = {
   description: APP_TAGLINE,
 };
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover" as const,
+};
+
 export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   const user = await getSessionUser();
+
+  const navLinks = (
+    <>
+      {NAV_ITEMS.map((item) => (
+        <Link key={item.href} href={item.href}>
+          {item.label}
+        </Link>
+      ))}
+      <Link href="/metrics">کاتالوگ متریک</Link>
+      {user ? (
+        <Link href="/account" className="pill pill--ok" title={user.roles.join(", ")}>
+          {user.display_name}
+        </Link>
+      ) : (
+        <Link href="/login" className="btn btn-primary">
+          ورود
+        </Link>
+      )}
+    </>
+  );
 
   return (
     <html lang="fa" dir="rtl" className={vazirmatn.variable}>
@@ -33,23 +59,19 @@ export default async function RootLayout({
               <span className="brand__name">{APP_NAME}</span>
               <span className="brand__domain">{APP_DOMAIN}</span>
             </Link>
-            <nav className="nav" aria-label="اصلی">
-              {NAV_ITEMS.map((item) => (
-                <Link key={item.href} href={item.href}>
-                  {item.label}
-                </Link>
-              ))}
-              <Link href="/metrics">کاتالوگ متریک</Link>
-              {user ? (
-                <span className="pill pill--ok" title={user.roles.join(", ")}>
-                  {user.display_name}
-                </span>
-              ) : (
-                <Link href="/login" className="btn btn-primary btn">
-                  ورود
-                </Link>
-              )}
+
+            <nav className="nav nav--desktop" aria-label="اصلی">
+              {navLinks}
             </nav>
+
+            <details className="nav-mobile">
+              <summary className="nav-mobile__toggle" aria-label="منو">
+                منو
+              </summary>
+              <nav className="nav nav--drawer" aria-label="موبایل">
+                {navLinks}
+              </nav>
+            </details>
           </div>
         </header>
         <main>{children}</main>

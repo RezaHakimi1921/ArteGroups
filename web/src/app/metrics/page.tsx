@@ -2,7 +2,7 @@ import { RequireAuth } from "@/components/RequireAuth";
 import { MetricCard } from "@/components/MetricCard";
 import { getSessionUser, hasScope } from "@/lib/auth";
 import { getAllSlots, getSlotsMeta } from "@/lib/metric-slots";
-import { getProduct } from "@/lib/registry";
+import { listPhase1Products } from "@/lib/registry";
 
 export const dynamic = "force-dynamic";
 
@@ -30,12 +30,11 @@ export default async function MetricsPage() {
         </p>
       </section>
 
-      {(["alma", "arte-service", "restaurant-erp"] as const).map((productId) => {
-        const product = getProduct(productId);
-        const slots = all.filter((s) => s.product_id === productId);
+      {listPhase1Products().map((product) => {
+        const slots = all.filter((s) => s.product_id === product.product_id);
         return (
-          <section key={productId} className="panel">
-            <h2>{product?.display_name ?? productId}</h2>
+          <section key={product.product_id} className="panel">
+            <h2>{product.display_name}</h2>
             <p className="lede">{slots.length} slot تعریف‌شده</p>
             <div className="metric-grid">
               {slots.map((slot) => (

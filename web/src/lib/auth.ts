@@ -43,6 +43,10 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   return verifySessionToken(raw, secret);
 }
 
+export async function requireSession(): Promise<SessionUser | null> {
+  return getSessionUser();
+}
+
 export function issueSessionCookieValue(user: SessionUser): string {
   const secret = readSessionSecret();
   if (!secret) {

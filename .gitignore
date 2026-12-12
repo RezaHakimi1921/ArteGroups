@@ -14,4 +14,8 @@ graphify-out/.graphify_python
 graphify-out/.graphify_root
 graphify-out/.graphify_uncached.txt
 graphify-out/.graphify_chunk_*.json
-.cursor/
+.cursor/*
+!.cursor/rules/
+!.cursor/rules/**
+data/owner-auth.json
+data/*.tmp

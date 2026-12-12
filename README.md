@@ -2,7 +2,7 @@
 
 ArteGroups مخزن پنل مرکزی مدیریت سبد محصولات آرته است. هدف: یک مسیر مدیریتی امن برای دیدن «امروز»، وضعیت کسب‌وکار و سلامت سیستم؛ و داشبورد مستقل و ثبت متریک برای هر محصول.
 
-**دامنهٔ فاز اول تأییدشده:** Alma، Arte Service و Restaurant ERP. دامنهٔ هدف `admin.artepersia.com` است. مالک اعلام کرده پیکربندی سرور انجام شده؛ بررسی مستقل DNS/security هنوز باید با evidence ثبت شود و تغییر production در این کار انجام نمی‌شود.
+**دامنهٔ پنل:** `panel.artepersia.com`. تمرکز اتصال زندهٔ فعلی: **Arte Service** (Alma و Restaurant ERP فعلاً اولویت اتصال نیستند).
 
 ## شروع برای Cursor
 
@@ -50,5 +50,8 @@ npm run build --prefix web
 - [نقشهٔ راه](docs/09-roadmap.md)
 - [هم‌راستاسازی راهنما](docs/11-admin-guide-alignment.md)
 - [Brief اجرایی](docs/12-cursor-implementation-brief.md)
+- [قرارداد API پایش Arte Service](docs/13-arte-service-monitoring-api.md)
+- [چشم‌انداز کنترل‌پلن مدیریت محصول](docs/14-product-control-plane-vision-fa.md)
+- [درخواست کار از Arte Service (handoff)](docs/15-arte-service-handoff-request-fa.md)
 - [ADR-001](docs/decisions/ADR-001-central-control-plane.md)
 - [یادداشت اسکلت قبلی](docs/11-scaffold-notes.md)
