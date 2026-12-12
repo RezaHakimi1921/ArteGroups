@@ -8,11 +8,11 @@ alwaysApply: true
 ## الزام
 
 1. **هر تغییر معنادار باید به صورت Pull Request** روی remote برود (نه push مستقیم به `main` مگر مالک صریحاً بگوید).
-2. **Deploy production را agent انجام ندهد.** مالک خودش از Git (merge PR + pipeline/`docker compose` روی سرور) deploy می‌کند.
-3. Agent **نباید** با SSH/SCP مستقیم روی production کد را عوض کند، `docker compose build/up` روی سرور بزند، یا Caddy/DNS را دستکاری کند — مگر مالک در همان پیام صریحاً «deploy کن / روی سرور بزن» بگوید.
-4. خروجی کار agent: branch + commit + **PR URL** + خلاصهٔ تست محلی؛ نه «روی panel.artepersia.com آپدیت شد».
+2. **Deploy production را agent انجام ندهد.** مالک بعد از merge از GitHub Actions workflow به نام `deploy` (فقط `workflow_dispatch` روی `main`) یا دستی روی سرور deploy می‌کند.
+3. Agent **نباید** با SSH/SCP مستقیم روی production کد را عوض کند، `docker compose build/up` روی سرور بزند، workflow deploy را trigger کند، یا Caddy/DNS را دستکاری کند — مگر مالک در همان پیام صریحاً «deploy کن / روی سرور بزن» بگوید.
+4. خروجی کار agent: branch + commit + **PR URL** + خلاصهٔ تست محلی / CI؛ نه «روی panel.artepersia.com آپدیت شد».
 5. Secret و `.env` production را در chat چاپ نکن؛ در PR هم commit نکن.
-6. برای Arte Service و هر repo مرتبط همین الگو: PR → بازبینی مالک → merge → deploy توسط مالک.
+6. برای Arte Service و هر repo مرتبط همین الگو: PR → بازبینی مالک → merge → deploy توسط مالک (Actions یا دستی).
 
 ## استثنا
 

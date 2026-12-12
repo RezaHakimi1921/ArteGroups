@@ -1,0 +1,90 @@
+# Manual production deploy. Never runs on push or pull_request.
+#
+# 1. "ci" (ci.yml): Next.js lint/test/build on GitHub-hosted runners.
+#    If anything fails, later jobs are skipped and nothing reaches the server.
+# 2. "build": packs git HEAD into an archive (image build happens on the server).
+# 3. "deploy": runs on the self-hosted runner (label: arte-prod). Unpacks into
+#    ~/arte-groups and runs docker compose, like deploy/ship.sh.
+#    The "production" environment asks the owner to approve every run; only main may use it.
+name: deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-deploy-arte-groups
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: ci
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Pack release
+        run: git archive --format=tar HEAD -o arte-groups-ship.tar
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: arte-groups-ship
+          path: arte-groups-ship.tar
+          retention-days: 3
+
+  deploy:
+    needs: [ci, build]
+    runs-on: [self-hosted, arte-prod]
+    environment: production
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: arte-groups-ship
+          path: ${{ runner.temp }}/ship
+      - name: Unpack and restart
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/arte-groups"
+          cd "$HOME/arte-groups"
+          tar -xf "$RUNNER_TEMP/ship/arte-groups-ship.tar" --no-same-owner
+          if [ ! -f deploy/.env ]; then
+            cp deploy/.env.example deploy/.env
+            echo "created deploy/.env from example — fill secrets on the server before relying on login"
+          fi
+          docker compose build web
+          docker compose up -d
+          sleep 8
+          docker compose ps --format '{{.Service}} {{.Status}}'
+          docker compose exec -T web node -e 'fetch("http://127.0.0.1:3000/api/health").then(r=>{console.log("health",r.status);process.exit(r.ok?0:1)}).catch(e=>{console.error(e);process.exit(1)})'
+      - name: Public health check
+        shell: bash
+        run: |
+          set -uo pipefail
+          expect() {
+            local want="$1" url="$2" code=000
+            for attempt in 1 2 3 4 5 6; do
+              code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$url" || true)
+              [ "$code" = "$want" ] && { echo "OK   $url -> $code"; return 0; }
+              echo "wait $url -> $code (expected $want), attempt $attempt/6"
+              sleep 10
+            done
+            echo "FAIL $url -> $code (expected $want)" >&2
+            return 1
+          }
+          status=0
+          expect 200 https://panel.artepersia.com/api/health || status=1
+          expect 401 https://panel.artepersia.com/api/v1/me || status=1
+          exit $status
+      - name: Remove the downloaded archive
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/ship"
